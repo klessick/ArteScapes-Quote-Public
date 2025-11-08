@@ -12,7 +12,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ArteScapes</title>
+  <title>ArteScapes Quote Tool</title>
 
   <style>
     :root{
@@ -153,13 +153,27 @@
       margin-right:10px;
       display:block;
     }
+    /* --- New Google Place Autocomplete Styling --- */
+gmp-place-autocomplete,
+gmp-place-autocomplete input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #f5f5f7;
+  color: #1a1a1a;
+  padding: 11px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
   </style>
 </head>
 <body>
   <div class="hero">
     <div class="header">
       <img src="logo.png" class="logo" alt="ArteScapes logo">
-      <div class="title">ArteScapes • Instant Quote</div>
+      <div class="title">ArteScapes</div>
     </div>
 
     <div class="content">
@@ -371,7 +385,7 @@ placeAutocomplete.addEventListener("focus", () => {
 
 // When a prediction is selected:
 placeAutocomplete.addEventListener("gmp-select", async ({ placePrediction }) => {
-  
+
   const place = placePrediction.toPlace();
   await place.fetchFields({ fields: ["formattedAddress", "location"] });
 
