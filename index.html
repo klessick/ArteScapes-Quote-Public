@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DTYL9D3WDP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-DTYL9D3WDP'); 
+  </script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArteScapes – Instant Quote</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --muted:#6b6f76;
+      --text:#1a1a1a;
+      --accent:#3bbf75;
+      --border:#d3d6de;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:#ffffff;
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto,Arial,sans-serif;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:28px;
+    }
+    .hero{
+      width:min(100%,980px);
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:#ffffff;
+      box-shadow:0 30px 80px rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    .header{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:#ffffff;
+    }
+    .title{font-weight:800;font-size:18px}
+    .content{
+      display:grid;
+      grid-template-columns:360px 1fr;
+      min-height:520px;
+    }
+    aside{
+      padding:16px;
+      border-right:1px solid var(--border);
+      background:#ffffff;
+      color:#1a1a1a;
+    }
+    main{position:relative}
+    #map{position:absolute;inset:0}
+    h1{font-size:20px;margin:2px 0 12px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#f5f5f7;
+      color:#1a1a1a;
+    }
+    .row{margin-bottom:10px}
+    .btn{
+      padding:11px 14px;
+      border-radius:12px;
+      border:1px solid #0c3d19;
+      background:#0c3d19;
+      color:#ffffff;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .btn.full{
+      width:100%;
+      background:#cdfd3d;
+      color:#000000;
+      border:none;
+    }
+    .btn.full:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+    .muted{color:var(--muted);font-size:12px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .card{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px;
+      background:#ffffff;
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .price{font-size:20px;font-weight:800}
+    .controls{
+      position:absolute;
+      top:10px;left:10px;
+      display:flex;gap:8px;
+      z-index:2;
+    }
+    .control{
+      background:#ffffff;
+      border:1px solid var(--border);
+      color:#333;
+      padding:6px 10px;
+      border-radius:10px;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .legend{
+      position:absolute;
+      left:10px;bottom:10px;
+      background:rgba(255,255,255,0.92);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:8px 10px;
+    }
+    .legend div{font-size:11px;color:#555}
+    .kbd{
+      padding:2px 6px;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:#f5f5f7;
+    }
+    .toast{
+      position:fixed;
+      right:18px;bottom:18px;
+      padding:12px 14px;
+      background:#121826;
+      border:1px solid #243148;
+      color:#e8f7ff;
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      display:none;
+      z-index:9999;
+    }
+    .logo{
+      height:32px;
+      width:auto;
+      margin-right:10px;
+      display:block;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="header">
+      <img src="logo.png" class="logo" alt="ArteScapes logo">
+      <div class="title">ArteScapes • Instant Quote</div>
+    </div>
+
+    <div class="content">
+      <aside>
+        <h1>Get an instant quote</h1>
+
+        <div class="row">
+          <label for="name">Full name</label>
+          <input id="name" placeholder="John Doe" />
+        </div>
+
+        <div class="row">
+          <label for="email">Email</label>
+          <input id="email" placeholder="john@home.com" />
+        </div>
+
+        <div class="row">
+          <label for="phone">Mobile number</label>
+          <input id="phone" placeholder="(555) 555-5555" />
+        </div>
+
+        <div class="row">
+          <label for="address">Home address</label>
+          <input id="address" placeholder="Start typing your address…" />
+          <div class="muted" style="margin-top:6px">Autocomplete by Google Places</div>
+        </div>
+
+        <div class="row grid-2">
+          <div class="card">
+            <div class="small">Selected Address</div>
+            <div id="lot" style="font-weight:700">—</div>
+          </div>
+          <div class="card">
+            <div class="small">Total Area</div>
+            <div id="area" style="font-weight:700">Draw lots on map</div>
+          </div>
+        </div>
+
+        <div class="row grid-2">
+          <button id="clearLast" class="btn">Undo</button>
+          <button id="clearAll" class="btn">Clear</button>
+        </div>
+
+        <button id="quoteBtn" class="btn full" disabled>Get Instant Quote</button>
+
+        <div class="row" id="tiers" style="display:none;margin-top:10px">
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <div class="small">Essential</div>
+                <div class="price" id="p1">$—</div>
+              </div>
+              <div>
+                <div class="small">Preferred</div>
+                <div class="price" id="p2">$—</div>
+              </div>
+            </div>
+
+            <div style="height:8px"></div>
+
+            <div class="grid-2">
+              <div>
+                <div class="small">Premium</div>
+                <div class="price" id="p3">$—</div>
+              </div>
+              <div style="display:flex;align-items:end;justify-content:end">
+                <button class="btn" id="confirmBtn">Confirm &amp; Schedule</button>
+              </div>
+            </div>
+
+            <div class="small" style="margin-top:6px">
+              A production setup creates/updates a HubSpot contact with this quote.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="controls">
+          <button id="toggleMapType" class="control">Switch to Map</button>
+        </div>
+        <div id="map"></div>
+        <div class="legend">
+          <div>🖱️ <span class="kbd">Click</span> to draw · <span class="kbd">Double-click</span> to finish</div>
+          <div>Draw multiple shapes (front &amp; back). Drag vertices to adjust.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /***** CONFIG *****/
+    const GOOGLE_MAPS_API_KEY   = "AIzaSyCVz0m6-VxcL8mIhJlgrYdl7L4TTmbacbQ"; 
+    const HUBSPOT_PORTAL_ID     = "244307028";
+    const HUBSPOT_FORM_GUID     = "be47a635-0c03-4c1a-a69c-a19f6c22128c";
+
+    /***** ANALYTICS HELPERS *****/
+    function trackEvent(name, params = {}) {
+      if (typeof gtag === "function") {
+        gtag('event', name, params);
+      }
+    }
+
+    function getHubSpotUtk() {
+      const m = document.cookie.match(/hubspotutk=([^;]+)/);
+      return m ? m[1] : null;
+    }
+
+    async function submitToHubSpot(payload) {
+      const url = `https://api.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_GUID}`;
+
+      const fields = [
+        { name: "firstname",             value: payload.name || "" },
+        { name: "email",                 value: payload.email || "" },
+        { name: "phone",                 value: payload.phone || "" },
+        { name: "home_address",          value: payload.address || "" },
+        { name: "total_yard_sq_ft",      value: String(payload.areaSqft || "") },
+        { name: "selected_service_tier", value: payload.tier || "" }
+      ];
+
+      const context = {
+        hutk: getHubSpotUtk(),
+        pageUri: window.location.href,
+        pageName: document.title
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields, context })
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HubSpot submit failed: ${res.status} ${txt}`);
+      }
+      return res.json();
+    }
+
+    /***** MAP + QUOTE LOGIC *****/
+    function loadScript(src){
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    const state = { map:null, drawingMgr:null, polygons:[], place:null };
+
+    function meters2sqft(m2){ return m2 * 10.7639; }
+    function sumArea(polys){
+      if (!window.google) return 0;
+      return polys.reduce((acc,p)=>{
+        const path = p.getPath().getArray();
+        return acc + google.maps.geometry.spherical.computeArea(path);
+      },0);
+    }
+
+    async function init(){
+      const src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places,drawing,geometry`;
+      await loadScript(src);
+
+      // Map
+      state.map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 18,
+        center:{lat:40.73,lng:-73.93},
+        mapTypeId: google.maps.MapTypeId.HYBRID,
+        mapTypeControl:false,
+        streetViewControl:false,
+        fullscreenControl:false
+      });
+
+      // Map type toggle
+      const toggleBtn = document.getElementById('toggleMapType');
+      const setBtnText = () => {
+        toggleBtn.textContent =
+          state.map.getMapTypeId() === 'hybrid' ? 'Switch to Map' : 'Switch to Satellite';
+      };
+      toggleBtn.onclick = () => {
+        state.map.setMapTypeId(
+          state.map.getMapTypeId() === 'hybrid'
+            ? google.maps.MapTypeId.ROADMAP
+            : google.maps.MapTypeId.HYBRID
+        );
+        setBtnText();
+      };
+      setBtnText();
+
+      // Autocomplete
+      const addressInput = document.getElementById('address');
+      const ac = new google.maps.places.Autocomplete(addressInput, { types: ['address'] });
+
+      addressInput.addEventListener('focus', () => {
+        trackEvent('form_start');
+      });
+
+      ac.addListener('place_changed', () => {
+        const place = ac.getPlace();
+        if (!place.geometry) return;
+
+        state.place = place;
+        state.map.setCenter(place.geometry.location);
+        state.map.setZoom(19);
+
+        document.getElementById('lot').textContent =
+          place.formatted_address || 'Address selected';
+
+        trackEvent('place_autocomplete_select', {
+          address: place.formatted_address || ''
+        });
+      });
+
+      // Drawing manager
+      state.drawingMgr = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYGON,
+        drawingControl: true,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: ['polygon']
+        },
+        polygonOptions: {
+          fillColor:'#6ee7b7',
+          fillOpacity:.22,
+          strokeColor:'#22c55e',
+          strokeWeight:2,
+          editable:true
+        }
+      });
+      state.drawingMgr.setMap(state.map);
+
+      const updateTotals = () => {
+        const totalSqft = Math.round(meters2sqft(sumArea(state.polygons)));
+        const el = document.getElementById('area');
+        el.textContent = totalSqft > 0
+          ? `${totalSqft.toLocaleString()} sq ft (total)`
+          : 'Draw lots on map';
+        document.getElementById('quoteBtn').disabled = totalSqft <= 0;
+      };
+
+      google.maps.event.addListener(state.drawingMgr, 'overlaycomplete', e => {
+        if (e.type === google.maps.drawing.OverlayType.POLYGON) {
+          const poly = e.overlay;
+          state.polygons.push(poly);
+
+          const path = poly.getPath();
+          google.maps.event.addListener(path, 'insert_at', updateTotals);
+          google.maps.event.addListener(path, 'set_at', updateTotals);
+          google.maps.event.addListener(path, 'remove_at', updateTotals);
+
+          updateTotals();
+
+          const areaNow = Math.round(meters2sqft(sumArea(state.polygons)));
+          trackEvent('polygon_completed', { total_area_sqft: areaNow });
+        }
+      });
+
+      // Clear buttons
+      document.getElementById('clearLast').onclick = () => {
+        const p = state.polygons.pop();
+        if (p) p.setMap(null);
+        updateTotals();
+      };
+
+      document.getElementById('clearAll').onclick = () => {
+        state.polygons.forEach(p => p.setMap(null));
+        state.polygons = [];
+        updateTotals();
+      };
+
+      // Quote button
+      document.getElementById('quoteBtn').onclick = () => {
+        const sqft = Math.round(meters2sqft(sumArea(state.polygons)));
+        const base = 120;
+        const rate =
+          sqft <= 8000  ? 0.018 :
+          sqft <= 15000 ? 0.015 :
+                          0.013;
+
+        const essential = Math.max(200, base + sqft * rate);
+        const preferred = Math.round(essential * 1.22);
+        const premium   = Math.round(essential * 1.45);
+
+        document.getElementById('tiers').style.display = 'block';
+        document.getElementById('p1').textContent = "$" + Math.round(essential).toLocaleString();
+        document.getElementById('p2').textContent = "$" + preferred.toLocaleString();
+        document.getElementById('p3').textContent = "$" + premium.toLocaleString();
+
+        trackEvent('quote_generated', { area_sqft: sqft });
+      };
+
+      // Confirm & Schedule (HubSpot submit)
+      document.getElementById('confirmBtn').onclick = async () => {
+        const toast = document.getElementById('toast');
+
+        try {
+          const name  = document.getElementById('name').value.trim();
+          const email = document.getElementById('email').value.trim();
+          const phone = document.getElementById('phone').value.trim();
+          const addr  = document.getElementById('address').value.trim();
+          const areaSqft = Math.round(meters2sqft(sumArea(state.polygons)));
+
+          const tier =
+            areaSqft <= 8000  ? "Essential" :
+            areaSqft <= 15000 ? "Preferred" :
+                                "Premium";
+
+          await submitToHubSpot({ name, email, phone, address: addr, areaSqft, tier });
+
+          trackEvent('confirm_schedule_success', { area_sqft: areaSqft, tier });
+
+          toast.textContent = "Thanks! Your quote was submitted. We’ll follow up shortly.";
+          toast.style.display = 'block';
+          setTimeout(() => toast.style.display = 'none', 2600);
+
+        } catch (err) {
+          console.error(err);
+          trackEvent('confirm_schedule_error', { message: String(err) });
+
+          toast.textContent = "Submission failed. Please try again.";
+          toast.style.display = 'block';
+          setTimeout(() => toast.style.display = 'none', 2600);
+        }
+      };
+    }
+
+    init();
+  </script>
+</body>
+</html>
