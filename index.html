@@ -12,7 +12,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ArteScapes – Instant Quote</title>
+  <title>ArteScapes</title>
 
   <style>
     :root{
@@ -354,29 +354,48 @@
       };
       setBtnText();
 
-      // Autocomplete
-      const addressInput = document.getElementById('address');
-      const ac = new google.maps.places.Autocomplete(addressInput, { types: ['address'] });
+      // ----- NEW Place Autocomplete widget -----
+const originalInput = document.getElementById('address');
+const placeAutocomplete = new google.maps.places.PlaceAutocompleteElement({
+});
 
-      addressInput.addEventListener('focus', () => {
-        trackEvent('form_start');
-      });
+placeAutocomplete.id = "address";
+placeAutocomplete.placeholder = "Start typing your address…";
 
-      ac.addListener('place_changed', () => {
-        const place = ac.getPlace();
-        if (!place.geometry) return;
+originalInput.parentNode.replaceChild(placeAutocomplete, originalInput);
 
-        state.place = place;
-        state.map.setCenter(place.geometry.location);
-        state.map.setZoom(19);
+// Track when they start interacting
+placeAutocomplete.addEventListener("focus", () => {
+  trackEvent("form_start");
+});
 
-        document.getElementById('lot').textContent =
-          place.formatted_address || 'Address selected';
+// When a prediction is selected:
+placeAutocomplete.addEventListener("gmp-select", async ({ placePrediction }) => {
+  
+  const place = placePrediction.toPlace();
+  await place.fetchFields({ fields: ["formattedAddress", "location"] });
 
-        trackEvent('place_autocomplete_select', {
-          address: place.formatted_address || ''
-        });
-      });
+  // Save for later use if needed
+  state.place = {
+    formatted_address: place.formattedAddress,
+    geometry: { location: place.location }
+  };
+
+  // Center map on selected place
+  if (place.location) {
+    state.map.setCenter(place.location);
+    state.map.setZoom(19);
+  }
+
+  // Update UI text
+  document.getElementById("lot").textContent =
+    place.formattedAddress || "Address selected";
+
+  // Analytics
+  trackEvent("place_autocomplete_select", {
+    address: place.formattedAddress || ""
+  });
+});
 
       // Drawing manager
       state.drawingMgr = new google.maps.drawing.DrawingManager({
