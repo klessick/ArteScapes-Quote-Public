@@ -153,29 +153,6 @@
       margin-right:10px;
       display:block;
     }
-/* --- Google Place Autocomplete Styling (force readable text) --- */
-gmp-place-autocomplete {
-  width: 100%;
-  display: block;
-}
-
-gmp-place-autocomplete input {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: #f5f5f7 !important;
-  color: #1a1a1a !important;   /* <-- THIS is the key fix */
-  padding: 11px 12px;
-  font-family: inherit;
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
-/* Placeholder text */
-gmp-place-autocomplete input::placeholder {
-  color: #6b6f76 !important;
-  opacity: 1;
-}
 
   </style>
 </head>
@@ -378,46 +355,38 @@ gmp-place-autocomplete input::placeholder {
       };
       setBtnText();
 
-      // ----- NEW Place Autocomplete widget -----
-const originalInput = document.getElementById('address');
-const placeAutocomplete = new google.maps.places.PlaceAutocompleteElement({
-});
+// ----- Classic Places Autocomplete on normal <input> -----
+const addressInput = document.getElementById("address");
 
-placeAutocomplete.id = "address";
-placeAutocomplete.placeholder = "Start typing your address…";
-
-originalInput.parentNode.replaceChild(placeAutocomplete, originalInput);
-
-// Track when they start interacting
-placeAutocomplete.addEventListener("focus", () => {
+addressInput.addEventListener("focus", () => {
   trackEvent("form_start");
 });
 
-// When a prediction is selected:
-placeAutocomplete.addEventListener("gmp-select", async ({ placePrediction }) => {
+const autocomplete = new google.maps.places.Autocomplete(addressInput, {
+  fields: ["formatted_address", "geometry"]
+});
 
-  const place = placePrediction.toPlace();
-  await place.fetchFields({ fields: ["formattedAddress", "location"] });
+autocomplete.addListener("place_changed", () => {
+  const place = autocomplete.getPlace();
+  if (!place || !place.geometry || !place.geometry.location) return;
 
   // Save for later use if needed
   state.place = {
-    formatted_address: place.formattedAddress,
-    geometry: { location: place.location }
+    formatted_address: place.formatted_address,
+    geometry: { location: place.geometry.location }
   };
 
-  // Center map on selected place
-  if (place.location) {
-    state.map.setCenter(place.location);
-    state.map.setZoom(19);
-  }
+  // Center map
+  state.map.setCenter(place.geometry.location);
+  state.map.setZoom(19);
 
-  // Update UI text
+  // Update UI
   document.getElementById("lot").textContent =
-    place.formattedAddress || "Address selected";
+    place.formatted_address || "Address selected";
 
   // Analytics
   trackEvent("place_autocomplete_select", {
-    address: place.formattedAddress || ""
+    address: place.formatted_address || ""
   });
 });
 
