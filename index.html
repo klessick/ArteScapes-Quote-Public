@@ -153,18 +153,28 @@
       margin-right:10px;
       display:block;
     }
-    /* --- New Google Place Autocomplete Styling --- */
-gmp-place-autocomplete,
+   /* --- Google Place Autocomplete Styling (force readable text) --- */
+gmp-place-autocomplete {
+  width: 100%;
+  display: block;
+}
+
 gmp-place-autocomplete input {
   width: 100%;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: #f5f5f7;
-  color: #1a1a1a;
+  background: #f5f5f7 !important;
+  color: #1a1a1a !important;   /* <-- THIS is the key fix */
   padding: 11px 12px;
   font-family: inherit;
   font-size: 14px;
   box-sizing: border-box;
+}
+
+/* Placeholder text */
+gmp-place-autocomplete input::placeholder {
+  color: #6b6f76 !important;
+  opacity: 1;
 }
 
   </style>
