@@ -153,6 +153,48 @@
       margin-right:10px;
       display:block;
     }
+.tierGrid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+@media (min-width: 860px){
+  .tierGrid{ grid-template-columns:1fr 1fr 1fr; }
+}
+.tierCard{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  background:#fff;
+}
+.tierCardHighlight{
+  box-shadow:0 14px 40px rgba(0,0,0,.10);
+  border:1px solid #b7c0d4;
+}
+.tierTop{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.tierName{ font-weight:900; font-size:16px; }
+.tierTag{ font-size:12px; color:var(--muted); margin-top:2px; }
+.tierPrice{ margin:10px 0 8px; }
+.tierSectionTitle{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700;
+  margin-top:8px;
+  margin-bottom:6px;
+}
+.tierList{
+  margin:0;
+  padding-left:18px;
+  font-size:13px;
+}
+.tierSelect{
+  width:100%;
+}
 
   </style>
 </head>
@@ -206,36 +248,108 @@
 
         <button id="quoteBtn" class="btn full" disabled>Get Instant Quote</button>
 
-        <div class="row" id="tiers" style="display:none;margin-top:10px">
-          <div class="card">
-            <div class="grid-2">
-              <div>
-                <div class="small">Essential</div>
-                <div class="price" id="p1">$—</div>
-              </div>
-              <div>
-                <div class="small">Preferred</div>
-                <div class="price" id="p2">$—</div>
-              </div>
-            </div>
+<div class="row" id="tiers" style="display:none;margin-top:10px">
+  <div class="small" style="margin-bottom:8px;font-weight:700">Your instant quote</div>
 
-            <div style="height:8px"></div>
+  <div class="muted" id="assumptions" style="margin-bottom:10px"></div>
 
-            <div class="grid-2">
-              <div>
-                <div class="small">Premium</div>
-                <div class="price" id="p3">$—</div>
-              </div>
-              <div style="display:flex;align-items:end;justify-content:end">
-                <button class="btn" id="confirmBtn">Confirm &amp; Schedule</button>
-              </div>
-            </div>
-
-            <div class="small" style="margin-top:6px">
-              A production setup creates/updates a HubSpot contact with this quote.
-            </div>
-          </div>
+  <div class="tierGrid">
+    <!-- Essential -->
+    <div class="tierCard">
+      <div class="tierTop">
+        <div>
+          <div class="tierName">Essential</div>
+          <div class="tierTag">Best for smaller lots</div>
         </div>
+      </div>
+
+      <div class="tierPrice">
+        <div class="price" id="p1_month">$—/mo</div>
+        <div class="small" id="p1_total">$— total (10 months)</div>
+      </div>
+
+      <div class="tierSectionTitle">Includes</div>
+      <ul class="tierList">
+        <li>Mow + trim + blow (weekly)</li>
+        <li>Edging (bi-weekly)</li>
+        <li>Basic weed control (beds/curb lines)</li>
+      </ul>
+
+      <div class="tierSectionTitle">Common add-ons</div>
+      <div class="small">Mulch • Shrub trimming • Leaf cleanups • Fertilization</div>
+
+      <div style="height:10px"></div>
+      <button class="btn full tierSelect" data-tier="Essential">Select Essential</button>
+    </div>
+
+    <!-- Preferred -->
+    <div class="tierCard tierCardHighlight">
+      <div class="tierTop">
+        <div>
+          <div class="tierName">Preferred</div>
+          <div class="tierTag">Most popular</div>
+        </div>
+      </div>
+
+      <div class="tierPrice">
+        <div class="price" id="p2_month">$—/mo</div>
+        <div class="small" id="p2_total">$— total (10 months)</div>
+      </div>
+
+      <div class="tierSectionTitle">Includes</div>
+      <ul class="tierList">
+        <li>Everything in Essential</li>
+        <li>Edging (weekly)</li>
+        <li>Shrub touch-ups (monthly)</li>
+        <li>Seasonal priority scheduling</li>
+      </ul>
+
+      <div class="tierSectionTitle">Common add-ons</div>
+      <div class="small">Mulch refresh • Bed redefining • Fertilization</div>
+
+      <div style="height:10px"></div>
+      <button class="btn full tierSelect" data-tier="Preferred">Select Preferred</button>
+    </div>
+
+    <!-- Premium -->
+    <div class="tierCard">
+      <div class="tierTop">
+        <div>
+          <div class="tierName">Premium</div>
+          <div class="tierTag">Highest curb appeal</div>
+        </div>
+      </div>
+
+      <div class="tierPrice">
+        <div class="price" id="p3_month">$—/mo</div>
+        <div class="small" id="p3_total">$— total (10 months)</div>
+      </div>
+
+      <div class="tierSectionTitle">Includes</div>
+      <ul class="tierList">
+        <li>Everything in Preferred</li>
+        <li>Detail edging + hardscape blow-off (weekly)</li>
+        <li>Shrub trimming (bi-weekly touch, monthly shape)</li>
+        <li>Proactive property checks</li>
+      </ul>
+
+      <div class="tierSectionTitle">Common add-ons</div>
+      <div class="small">Mulch + install • Seasonal flowers • Fertilization plan</div>
+
+      <div style="height:10px"></div>
+      <button class="btn full tierSelect" data-tier="Premium">Select Premium</button>
+    </div>
+  </div>
+
+  <div style="height:10px"></div>
+
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="confirmBtn" disabled>Confirm &amp; Schedule</button>
+    <div class="small" style="align-self:center">
+      We’ll confirm details + lock in final pricing after a quick review.
+    </div>
+  </div>
+</div>
       </aside>
 
       <main>
@@ -258,6 +372,7 @@
     const GOOGLE_MAPS_API_KEY   = "AIzaSyCVz0m6-VxcL8mIhJlgrYdl7L4TTmbacbQ"; 
     const HUBSPOT_PORTAL_ID     = "244307028";
     const HUBSPOT_FORM_GUID     = "be47a635-0c03-4c1a-a69c-a19f6c22128c";
+    const CONTRACT_MONTHS       = 10;
 
     /***** ANALYTICS HELPERS *****/
     function trackEvent(name, params = {}) {
@@ -448,25 +563,68 @@ autocomplete.addListener("place_changed", () => {
       };
 
       // Quote button
-      document.getElementById('quoteBtn').onclick = () => {
-        const sqft = Math.round(meters2sqft(sumArea(state.polygons)));
-        const base = 120;
-        const rate =
-          sqft <= 8000  ? 0.018 :
-          sqft <= 15000 ? 0.015 :
-                          0.013;
+    document.getElementById('quoteBtn').onclick = () => {
+  const sqft = Math.round(meters2sqft(sumArea(state.polygons)));
 
-        const essential = Math.max(200, base + sqft * rate);
-        const preferred = Math.round(essential * 1.22);
-        const premium   = Math.round(essential * 1.45);
+  const rate = PRICING.rateBySqft(sqft);
 
-        document.getElementById('tiers').style.display = 'block';
-        document.getElementById('p1').textContent = "$" + Math.round(essential).toLocaleString();
-        document.getElementById('p2').textContent = "$" + preferred.toLocaleString();
-        document.getElementById('p3').textContent = "$" + premium.toLocaleString();
+  // Monthly price per tier
+  const essentialMonthly = Math.max(PRICING.minMonthly, PRICING.baseMonthly + sqft * rate);
+  const preferredMonthly = essentialMonthly * PRICING.multipliers.preferred;
+  const premiumMonthly   = essentialMonthly * PRICING.multipliers.premium;
 
-        trackEvent('quote_generated', { area_sqft: sqft });
-      };
+  // Contract totals (10 months)
+  const essentialTotal = essentialMonthly * CONTRACT_MONTHS;
+  const preferredTotal = preferredMonthly * CONTRACT_MONTHS;
+  const premiumTotal   = premiumMonthly * CONTRACT_MONTHS;
+
+  // Show the upgraded tier UI
+  document.getElementById('tiers').style.display = 'block';
+
+  // Monthly
+  document.getElementById('p1_month').textContent = money(essentialMonthly) + "/mo";
+  document.getElementById('p2_month').textContent = money(preferredMonthly) + "/mo";
+  document.getElementById('p3_month').textContent = money(premiumMonthly) + "/mo";
+
+  // Total
+  document.getElementById('p1_total').textContent = money(essentialTotal) + " total (" + CONTRACT_MONTHS + " months)";
+  document.getElementById('p2_total').textContent = money(preferredTotal) + " total (" + CONTRACT_MONTHS + " months)";
+  document.getElementById('p3_total').textContent = money(premiumTotal) + " total (" + CONTRACT_MONTHS + " months)";
+
+  // Optional: show sqft + assumptions
+  document.getElementById('assumptions').textContent =
+    `Based on ${sqft.toLocaleString()} sq ft. Final price may vary for corner lots, heavy overgrowth, or add-ons.`;
+
+  trackEvent('quote_generated', {
+    area_sqft: sqft,
+    contract_months: CONTRACT_MONTHS,
+    essential_monthly: Math.round(essentialMonthly),
+    preferred_monthly: Math.round(preferredMonthly),
+    premium_monthly: Math.round(premiumMonthly)
+  });
+};
+ // ----- Tier selection logic -----
+let selectedTier = null;
+
+document.querySelectorAll(".tierSelect").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedTier = btn.dataset.tier;
+
+    // Enable confirm button
+    document.getElementById("confirmBtn").disabled = false;
+
+    // Reset all buttons
+    document.querySelectorAll(".tierSelect").forEach(b => {
+      b.textContent = "Select " + b.dataset.tier;
+    });
+
+    // Mark selected
+    btn.textContent = "Selected ✓";
+
+    trackEvent("tier_selected", { tier: selectedTier });
+  });
+});
+
 
       // Confirm & Schedule (HubSpot submit)
       document.getElementById('confirmBtn').onclick = async () => {
@@ -479,10 +637,15 @@ autocomplete.addListener("place_changed", () => {
           const addr  = document.getElementById('address').value.trim();
           const areaSqft = Math.round(meters2sqft(sumArea(state.polygons)));
 
-          const tier =
-            areaSqft <= 8000  ? "Essential" :
-            areaSqft <= 15000 ? "Preferred" :
-                                "Premium";
+        if (!selectedTier) {
+  const toast = document.getElementById('toast');
+  toast.textContent = "Please select a service tier to continue.";
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 2200);
+  return;
+}
+
+const tier = selectedTier;
 
           await submitToHubSpot({ name, email, phone, address: addr, areaSqft, tier });
 
