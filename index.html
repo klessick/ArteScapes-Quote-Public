@@ -374,6 +374,25 @@
     const HUBSPOT_FORM_GUID     = "be47a635-0c03-4c1a-a69c-a19f6c22128c";
     const CONTRACT_MONTHS       = 10;
 
+    /***** PRICING CONFIG *****/
+const PRICING = {
+  baseMonthly: 120,
+  minMonthly: 200,
+  rateBySqft: (sqft) =>
+    sqft <= 8000  ? 0.018 :
+    sqft <= 15000 ? 0.015 :
+                    0.013,
+  multipliers: {
+    essential: 1.00,
+    preferred: 1.22,
+    premium:   1.45
+  }
+};
+
+function money(n){
+  return "$" + Math.round(n).toLocaleString();
+}
+
     /***** ANALYTICS HELPERS *****/
     function trackEvent(name, params = {}) {
       if (typeof gtag === "function") {
